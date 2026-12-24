@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Honeypot — Live Threat Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="scanlines"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="pulse-wrap">
+      <span class="pulse-dot" id="pulseDot"></span>
+    </div>
+    <div class="brand-text">
+      <h1>SMART HONEYPOT</h1>
+      <span class="brand-sub">Live Threat Intelligence Console</span>
+    </div>
+  </div>
+
+  <div class="topbar-controls">
+    <div class="status-chip" id="demoStatusChip">
+      <span class="status-dot"></span>
+      <span id="demoStatusLabel">DEMO: OFF</span>
+    </div>
+    <button class="btn btn-ghost" id="toggleDemoBtn">▶ Start Demo Feed</button>
+    <button class="btn btn-ghost" id="seedBtn">⚡ Seed Sample Data</button>
+    <div class="dropdown">
+      <button class="btn btn-primary" id="exportBtn">⬇ Export</button>
+      <div class="dropdown-menu" id="exportMenu">
+        <a href="/api/export/csv" class="dropdown-item">CSV — raw log</a>
+        <a href="/api/export/pdf" class="dropdown-item">PDF — full report</a>
+      </div>
+    </div>
+    <button class="btn btn-danger-outline" id="clearBtn">Clear DB</button>
+  </div>
+</header>
+
+<main class="grid">
+
+  <!-- Stat cards -->
+  <section class="stats-row">
+    <div class="stat-card">
+      <span class="stat-label">Total Attack Attempts</span>
+      <span class="stat-value" id="statTotal">0</span>
+      <span class="stat-sub">all-time captured events</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Unique Source IPs</span>
+      <span class="stat-value" id="statIps">0</span>
+      <span class="stat-sub">distinct attackers seen</span>
+    </div>
+    <div class="stat-card critical-card" id="criticalCard">
+      <span class="stat-label">Critical Threats</span>
+      <span class="stat-value" id="statCritical">0</span>
+      <span class="stat-sub">score ≥ 80</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Services Exposed</span>
+      <span class="stat-value" id="statServices">0</span>
+      <span class="stat-sub">SSH · FTP · Telnet · HTTP</span>
+    </div>
+  </section>
+
+  <!-- Live log + map -->
+  <section class="panel panel-log">
+    <div class="panel-head">
+      <h2>Live Attack Feed</h2>
+      <span class="panel-tag" id="feedTag">listening…</span>
+    </div>
+    <div class="log-table-wrap">
+      <table class="log-table">
+        <thead>
+          <tr>
+            <th>Time</th><th>Source IP</th><th>Service</th><th>Credentials</th><th>Country</th><th>Threat</th>
+          </tr>
+        </thead>
+        <tbody id="logBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel panel-map">
+    <div class="panel-head">
+      <h2>Attacker Origins</h2>
+      <span class="panel-tag" id="mapCount">0 locations</span>
+    </div>
+    <div id="map"></div>
+  </section>
+
+  <!-- Charts row -->
+  <section class="panel">
+    <div class="panel-head"><h2>Attacks by Service</h2></div>
+    <canvas id="serviceChart"></canvas>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Threat Level Distribution</h2></div>
+    <canvas id="threatChart"></canvas>
+  </section>
+
+  <section class="panel panel-wide">
+    <div class="panel-head"><h2>Attack Volume Timeline</h2></div>
+    <canvas id="timelineChart"></canvas>
+  </section>
+
+  <!-- Top attackers + credentials -->
+  <section class="panel">
+    <div class="panel-head"><h2>Top Attacking IPs</h2></div>
+    <table class="mini-table" id="topIpsTable">
+      <thead><tr><th>IP</th><th>Hits</th><th>Score</th><th>Country</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Most Attempted Credentials</h2></div>
+    <table class="mini-table" id="topCredsTable">
+      <thead><tr><th>Username</th><th>Password</th><th>Attempts</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+</main>
+
+<footer class="foot">
+  Smart Honeypot &amp; Live Threat Intelligence Dashboard — for authorized defensive security research and education only.
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
