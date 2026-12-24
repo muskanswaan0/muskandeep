@@ -23,6 +23,12 @@ let map, markerLayer;
 let demoRunning = false;
 
 // ---------------- Helpers ----------------
+// Attackers control these values, so escape them before putting them into HTML.
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g,
+    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
 function fmtTime(iso) {
   try {
     const d = new Date(iso);
@@ -37,18 +43,18 @@ function levelBadge(level) {
 
 function credString(u, p) {
   if (!u) return '<span style="color:#6b7684">—</span>';
-  return `${u} / ${p || ''}`;
+  return `${esc(u)} / ${esc(p)}`;
 }
 
 function prependLogRow(row, isNew = false) {
   const tr = document.createElement('tr');
   tr.className = `log-row-${(row.threat_level || 'low').toLowerCase()} ${isNew ? 'log-row-new' : ''}`;
   tr.innerHTML = `
-    <td>${fmtTime(row.timestamp)}</td>
-    <td>${row.src_ip}</td>
-    <td>${(row.service || '').toUpperCase()}</td>
+    <td>${esc(fmtTime(row.timestamp))}</td>
+    <td>${esc(row.src_ip)}</td>
+    <td>${esc((row.service || '').toUpperCase())}</td>
     <td>${credString(row.username, row.password)}</td>
-    <td>${row.country || 'Unknown'}</td>
+    <td>${esc(row.country || 'Unknown')}</td>
     <td>${levelBadge(row.threat_level)}</td>
   `;
   els.logBody.prepend(tr);
@@ -169,13 +175,13 @@ function renderCharts(stats) {
   // Top IPs table
   const ipsBody = document.querySelector('#topIpsTable tbody');
   ipsBody.innerHTML = stats.top_ips.map(r => `
-    <tr><td>${r.src_ip}</td><td>${r.c}</td><td>${r.max_score}</td><td>${r.country || 'Unknown'}</td></tr>
+    <tr><td>${esc(r.src_ip)}</td><td>${esc(r.c)}</td><td>${esc(r.max_score)}</td><td>${esc(r.country || 'Unknown')}</td></tr>
   `).join('');
 
   // Top credentials table
   const credBody = document.querySelector('#topCredsTable tbody');
   credBody.innerHTML = stats.top_credentials.map(r => `
-    <tr><td>${r.username}</td><td>${r.password || ''}</td><td>${r.c}</td></tr>
+    <tr><td>${esc(r.username)}</td><td>${esc(r.password)}</td><td>${esc(r.c)}</td></tr>
   `).join('');
 }
 
@@ -194,7 +200,7 @@ function renderMap(points) {
     const radius = Math.min(6 + Math.log(p.c + 1) * 3, 22);
     L.circleMarker([p.lat, p.lon], {
       radius, color, fillColor: color, fillOpacity: 0.35, weight: 1.5,
-    }).bindPopup(`<b>${p.src_ip}</b><br>${p.city || ''}, ${p.country || 'Unknown'}<br>${p.c} attempts · score ${p.max_score}`)
+    }).bindPopup(`<b>${esc(p.src_ip)}</b><br>${esc(p.city)}, ${esc(p.country || 'Unknown')}<br>${p.c} attempts · score ${p.max_score}`)
       .addTo(markerLayer);
   });
   els.mapCount.textContent = `${points.length} location${points.length === 1 ? '' : 's'}`;
